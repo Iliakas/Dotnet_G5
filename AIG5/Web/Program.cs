@@ -1,7 +1,16 @@
- var builder = WebApplication.CreateBuilder(args);
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
+using Web.Data;
+
+var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+
+string? cn = builder.Configuration.GetConnectionString("CNN-G5");
+builder.Services.AddDbContext<MyDbContext>(o =>
+    o.UseSqlServer(cn));
 
 var app = builder.Build();
 
