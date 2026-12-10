@@ -9,7 +9,6 @@ namespace Web.Entites
     public class Chat : BaseEntity
     {
         [Required]
-
         public string Text { set; get; } = string.Empty;
     }
 }

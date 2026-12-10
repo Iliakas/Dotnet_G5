@@ -1,7 +1,14 @@
 ﻿@{
     ViewData["Title"] = "Home Page";
+    var nom = "Said WAHID";
 }
 
 <div class="text-center">
-    <h1 class="display-4">Welcome to A.I Agent</h1>
+    <h1 class="display-4">Welcome to A.I Agent @nom</h1>
 </div>
+
+
+@if (nom == "said wahid")
+{
+    <p>Majeur</p>
+}
