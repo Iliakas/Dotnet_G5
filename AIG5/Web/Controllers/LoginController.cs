@@ -1,43 +1,75 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Web.Models;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using Web.Data;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using System.Net.Http.Headers;
 using Web.Entites;
+using Web.Models;
 
-namespace Web.Controllers
+namespace Web.Controllers;
+    
+
+[Authorize]
+public class LoginController : Controller
 {
-    public class LoginController : Controller
+    readonly private MyDbContext _MyDbContext;
+    public LoginController(MyDbContext db)
     {
-        readonly private MyDbContext _MyDbContext;
-        public LoginController(MyDbContext db)
-        {
-            _MyDbContext = db;
-        }
+        _MyDbContext = db;
+    }
 
         [HttpGet]
-        public IActionResult  Index()
+    [AllowAnonymous]
+
+    public IActionResult  Index()
         {
+
             return View();
         }
+
+
         [HttpPost]
-        public IActionResult Index(LoginViewModel model)
+    [AllowAnonymous]
+
+    public IActionResult Index(LoginViewModel model)
+    {
+        if (ModelState.IsValid)
         {
-            if (ModelState.IsValid)
+            var result = _MyDbContext.Users.Where(a => a.Login == model.Login
+                            && a.PassWord ==  model.Password).FirstOrDefault();
+
+            if (result is null)
+                return View();
+            else
             {
-                var result = _MyDbContext.Users.Where(a => a.Login == model.Login
-                                && a.PassWord ==  model.Password).FirstOrDefault();
+                
+                
+                var claims = new[]
+                   {
+                    new Claim(ClaimTypes.NameIdentifier, result.Id.ToString()),
+                    new Claim(ClaimTypes.Name, result.FirstName),
+                    new Claim(ClaimTypes.Email, result.Login)
+                    };
 
-                if (result is null)
-                    return View();
-                else
-                    return RedirectToAction("Index", "Chat");
+                var principal = new ClaimsPrincipal(
+            new ClaimsIdentity(claims, 
+            CookieAuthenticationDefaults.AuthenticationScheme));
+
+                HttpContext.SignInAsync(
+                    CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+
+                return RedirectToAction("Index", "Chat");
             }
-            return View();
-
+              
         }
+        return View();
+
+    }
 
         [HttpGet]
+    [AllowAnonymous]
         public IActionResult Register()
         {
             return View();
@@ -45,7 +77,9 @@ namespace Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Register(RegisterViewModel model)
+    [AllowAnonymous]
+
+    public IActionResult Register(RegisterViewModel model)
         {
             if (ModelState.IsValid)
             {
@@ -69,4 +103,4 @@ namespace Web.Controllers
         }
 
     }
-}
+

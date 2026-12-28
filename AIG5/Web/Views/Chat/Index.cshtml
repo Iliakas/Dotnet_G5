@@ -1,4 +1,5 @@
-﻿
+﻿@model ChatViewModel
+
 @{
     ViewData["Title"] = "Conversation";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -407,20 +408,17 @@
                 Nouvelle conversation
             </div>
 
-            <div class="history-item">
-                <i class="fa-regular fa-message"></i>
-                Intelligence artificielle
-            </div>
 
-            <div class="history-item">
-                <i class="fa-regular fa-message"></i>
-                Développement web
-            </div>
+            @foreach (var item in Model.Conversations)
+            {
+                <div class="history-item">
+                    <i class="fa-regular fa-message"></i>
+                    @item.Titre
+                </div>
+            }
 
-            <div class="history-item">
-                <i class="fa-regular fa-message"></i>
-                Aide aux études
-            </div>
+
+       
         </div>
 
         <div class="sidebar-footer">
@@ -637,3 +635,36 @@
 
 </script>
     
+
+
+                try {
+    const response = await fetch('@Url.Action("Send", "Chat")', {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "RequestVerificationToken":
+                document.querySelector('input[name="__RequestVerificationToken"]').value
+        },
+        body: JSON.stringify({ message })
+    });
+
+    const result = await response.json();
+
+    const aiMessage = document.createElement("div");
+    aiMessage.className = "message ai-message";
+
+    const icon = document.createElement("div");
+    icon.className = "ai-avatar";
+    icon.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i>';
+
+    const text = document.createElement("p");
+    text.textContent = response.ok
+        ? result.reply
+        : (result.error ?? "Une erreur est survenue.");
+
+    aiMessage.append(icon, text);
+    messages.appendChild(aiMessage);
+    messages.scrollTop = messages.scrollHeight;
+} catch {
+    alert("Impossible de contacter le serveur.");
+}

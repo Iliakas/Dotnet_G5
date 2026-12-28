@@ -10,5 +10,6 @@ namespace Web.Entites
     {
         [Required]
         public string Text { set; get; } = string.Empty;
+        public DateTime DateCreation { get; set; }
     }
 }

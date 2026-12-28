@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
-namespace Web.Controllers
-{
-    public class HistoriqueController : Controller
+namespace Web.Controllers;
+
+        [Authorize]
+
+public class HistoriqueController : Controller
     {
         public IActionResult Index()
         {
             return View();
         }
     }
-}
+
